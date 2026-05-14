@@ -19,3 +19,24 @@ services:
     volumes:
       - ./server/prisma/dev.db:/app/server/prisma/dev.db
     restart: unless-stopped
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: videochat_livekit
+    command: --config /etc/livekit.yaml
+    restart: unless-stopped
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: videochat_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"

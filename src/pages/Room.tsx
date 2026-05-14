@@ -371,8 +371,8 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
 
   return (
     <>
-      <div style={{ display: 'flex', height: 'calc(100vh - 80px)' }}>
-        <div style={{ flex: 1, padding: '1rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div className="room-layout">
+        <div className="room-main">
           {spotlightId && spotlightTrack && (
             <div style={{ flex: 2, position: 'relative', borderRadius: '16px', overflow: 'hidden', border: '2px solid #eab308', boxShadow: '0 0 20px rgba(234,179,8,0.3)' }}>
               <ParticipantTile trackRef={spotlightTrack} />
@@ -386,7 +386,7 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
           </div>
         </div>
 
-        <div style={{ width: '320px', background: 'var(--bg-secondary)', borderLeft: '1px solid var(--border)', display: 'flex', flexDirection: 'column' }}>
+        <div className="room-sidebar">
           {/* Tabs */}
           <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
             {(['chat', 'participants'] as const).map(tab => (
@@ -521,7 +521,7 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
         </div>
       </div>
 
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '80px', background: 'var(--bg-secondary)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="room-control-bar">
         <ControlBar />
       </div>
     </>
