@@ -44,11 +44,11 @@ const AdminDashboard: React.FC = () => {
     setIsLoading(true);
     try {
       const [statsRes, usersRes, roomsRes, reportsRes, bansRes] = await Promise.all([
-        authFetch('http://localhost:3001/stats'),
-        authFetch('http://localhost:3001/users'),
-        authFetch('http://localhost:3001/rooms'),
-        authFetch('http://localhost:3001/admin/reports'),
-        authFetch('http://localhost:3001/admin/banned-ips')
+        authFetch('/stats'),
+        authFetch('/users'),
+        authFetch('/rooms'),
+        authFetch('/admin/reports'),
+        authFetch('/admin/banned-ips')
       ]);
       
       setStats(await statsRes.json());
@@ -66,7 +66,7 @@ const AdminDashboard: React.FC = () => {
   const handleBan = async (userId: string) => {
     if (!confirm('Benutzer wirklich sperren?')) return;
     try {
-      await authFetch('http://localhost:3001/ban', {
+      await authFetch('/ban', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId })
@@ -79,7 +79,7 @@ const AdminDashboard: React.FC = () => {
 
   const handleUpdateRole = async (userId: string, newRole: string) => {
     try {
-      await authFetch('http://localhost:3001/update-role', {
+      await authFetch('/update-role', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId, role: newRole })
@@ -92,7 +92,7 @@ const AdminDashboard: React.FC = () => {
 
   const handleUpdateReportStatus = async (reportId: string, status: string) => {
     try {
-      await authFetch(`http://localhost:3001/reports/${reportId}/status`, {
+      await authFetch(`/reports/${reportId}/status`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
@@ -107,7 +107,7 @@ const AdminDashboard: React.FC = () => {
     if (!confirm(`IP ${ip} wirklich freigeben?`)) return;
     try {
       // We need an unban-ip endpoint, let's assume it exists or I'll create it
-      await authFetch('http://localhost:3001/unban-ip', {
+      await authFetch('/unban-ip', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ip })
@@ -121,7 +121,7 @@ const AdminDashboard: React.FC = () => {
   const handleCloseRoom = async (roomId: string) => {
     if (!confirm('Raum wirklich schließen?')) return;
     try {
-      await authFetch(`http://localhost:3001/rooms/${roomId}/leave`, { method: 'POST' });
+      await authFetch(`/rooms/${roomId}/leave`, { method: 'POST' });
       fetchData();
     } catch (e) {
       alert('Raum schließen fehlgeschlagen');

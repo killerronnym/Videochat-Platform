@@ -28,7 +28,7 @@ const Lobby: React.FC = () => {
 
   const fetchRooms = async () => {
     try {
-      const resp = await fetch('http://localhost:3001/rooms');
+      const resp = await fetch('/rooms');
       const data = await resp.json();
       setRooms(data);
     } catch (e) {
@@ -49,7 +49,7 @@ const Lobby: React.FC = () => {
     }
 
     try {
-      const resp = await fetch('http://localhost:3001/rooms', {
+      const resp = await fetch('/rooms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: roomName, hostId: user.id, password: roomPassword, visibility: roomVisibility, expiresAt }),

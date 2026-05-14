@@ -12,6 +12,11 @@ const app = express();
 const port = process.env.PORT || 3001;
 const prisma = new PrismaClient();
 import bcrypt from 'bcryptjs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const initAdmin = async () => {
   try {
@@ -91,7 +96,7 @@ app.get('/getToken', async (req, res) => {
     }
 
     // IP Ban Check
-    const userIp = req.ip || req.headers['x-forwarded-for'] || '';
+    const userIp = (req.headers['x-forwarded-for'] as string) || req.ip || '';
     const isBannedIp = await prisma.bannedIP.findFirst({
       where: { ip: String(userIp) }
     });
@@ -372,7 +377,7 @@ app.post('/reports/:id/status', authenticateToken, authorizeAdmin, async (req, r
   const { status } = req.body;
   try {
     await prisma.report.update({
-      where: { id },
+      where: { id: String(id) },
       data: { status }
     });
     res.json({ message: `Report updated to ${status}` });
@@ -571,6 +576,12 @@ const sendTelegramAlert = async (message: string) => {
     console.error('Telegram alert failed:', e);
   }
 };
+
+// Serve static frontend in production
+app.use(express.static(path.join(__dirname, '../../public')));
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, '../../public/index.html'));
+});
 
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);

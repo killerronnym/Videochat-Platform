@@ -38,7 +38,7 @@ const Room: React.FC = () => {
           setGuestName(username);
         }
 
-        let apiUrl = `http://localhost:3001/getToken?room=${roomId}&username=${encodeURIComponent(username)}`;
+        let apiUrl = `/getToken?room=${roomId}&username=${encodeURIComponent(username)}`;
         if (user?.id) apiUrl += `&userId=${user.id}`;
         if (providedPassword) apiUrl += `&password=${providedPassword}`;
 
@@ -52,12 +52,12 @@ const Room: React.FC = () => {
 
         if (resp.status === 402) {
           setKnockStatus('PENDING');
-          await fetch(`http://localhost:3001/rooms/${roomId}/knock`, {
+          await fetch(`/rooms/${roomId}/knock`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ username })
           });
           pollingInterval = setInterval(async () => {
-            const statusResp = await fetch(`http://localhost:3001/rooms/${roomId}/knock/status?username=${encodeURIComponent(username!)}`);
+            const statusResp = await fetch(`/rooms/${roomId}/knock/status?username=${encodeURIComponent(username!)}`);
             const statusData = await statusResp.json();
             if (statusData.status === 'ACCEPTED') { clearInterval(pollingInterval); setKnockStatus('NONE'); fetchToken(); }
             else if (statusData.status === 'REJECTED') { clearInterval(pollingInterval); setKnockStatus('REJECTED'); }
@@ -85,7 +85,7 @@ const Room: React.FC = () => {
     const reason = prompt('Grund für die Meldung:');
     if (targetUser && reason) {
       try {
-        await fetch('http://localhost:3001/reports', {
+        await fetch('/reports', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ targetUserId: targetUser, reporterId: user?.id || 'Guest', reason })
         });
@@ -143,7 +143,7 @@ const RoomView: React.FC<{ token: string; url: string; roomId: string; user: any
 
   useEffect(() => {
     // Fetch room host info
-    fetch(`http://localhost:3001/rooms/${roomId}/host`)
+    fetch(`/rooms/${roomId}/host`)
       .then(r => r.json())
       .then(data => setHostId(data.hostId))
       .catch(() => {});
@@ -152,7 +152,7 @@ const RoomView: React.FC<{ token: string; url: string; roomId: string; user: any
     if (user?.id) {
       knockInterval = setInterval(async () => {
         try {
-          const resp = await fetch(`http://localhost:3001/rooms/${roomId}/knocks`);
+          const resp = await fetch(`/rooms/${roomId}/knocks`);
           if (resp.ok) setPendingKnocks(await resp.json());
         } catch (e) {}
       }, 5000);
@@ -162,7 +162,7 @@ const RoomView: React.FC<{ token: string; url: string; roomId: string; user: any
 
   const handleResolveKnock = async (knockId: string, status: 'ACCEPTED' | 'REJECTED') => {
     try {
-      await fetch(`http://localhost:3001/rooms/${roomId}/knock/${knockId}/resolve`, {
+      await fetch(`/rooms/${roomId}/knock/${knockId}/resolve`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
       });
@@ -172,9 +172,9 @@ const RoomView: React.FC<{ token: string; url: string; roomId: string; user: any
 
   const handleDisconnect = async () => {
     try {
-      await fetch(`http://localhost:3001/rooms/${roomId}/leave`, { method: 'POST' });
+      await fetch(`/rooms/${roomId}/leave`, { method: 'POST' });
       if (user?.id) {
-        await fetch(`http://localhost:3001/users/${user.id}/live-status`, {
+        await fetch(`/users/${user.id}/live-status`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ isLive: false, roomId: null })
         }).catch(() => {});
@@ -192,7 +192,7 @@ const RoomView: React.FC<{ token: string; url: string; roomId: string; user: any
         style={{ height: '100vh', position: 'relative' }}
         onConnected={async () => {
           if (user?.id) {
-            await fetch(`http://localhost:3001/users/${user.id}/live-status`, {
+            await fetch(`/users/${user.id}/live-status`, {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ isLive: true, roomId })
             }).catch(() => {});
@@ -291,7 +291,7 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
   const handleMute = async (identity: string) => {
     const muted = !mutedParticipants.has(identity);
     try {
-      await fetch(`http://localhost:3001/rooms/${roomId}/mute`, {
+      await fetch(`/rooms/${roomId}/mute`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identity, muted })
       });
@@ -301,7 +301,7 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
 
   const handleCoHost = async (identity: string, isCoHost: boolean) => {
     try {
-      await fetch(`http://localhost:3001/rooms/${roomId}/update-metadata`, {
+      await fetch(`/rooms/${roomId}/update-metadata`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identity, metadata: { role: isCoHost ? 'co-host' : 'participant' } })
       });
@@ -313,14 +313,14 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
     // Clear spotlight from everyone else first? (Server-side logic would be better but let's do it client-side for now)
     // Actually, LiveKit metadata is per participant. We need to clear it from the old spotlighted user.
     if (spotlightId) {
-      await fetch(`http://localhost:3001/rooms/${roomId}/update-metadata`, {
+      await fetch(`/rooms/${roomId}/update-metadata`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identity: spotlightId, metadata: { spotlight: false } })
       }).catch(() => {});
     }
 
     try {
-      await fetch(`http://localhost:3001/rooms/${roomId}/update-metadata`, {
+      await fetch(`/rooms/${roomId}/update-metadata`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identity, metadata: { spotlight: isSpotlight } })
       });

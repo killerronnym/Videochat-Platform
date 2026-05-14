@@ -26,8 +26,8 @@ const Profile: React.FC = () => {
     const fetchAll = async () => {
       try {
         const [profileRes, statsRes] = await Promise.all([
-          fetch(`http://localhost:3001/profile/${user.id}`),
-          fetch(`http://localhost:3001/profile/${user.id}/stats`)
+          fetch(`/profile/${user.id}`),
+          fetch(`/profile/${user.id}/stats`)
         ]);
 
         if (profileRes.ok) {
@@ -59,7 +59,7 @@ const Profile: React.FC = () => {
 
   const handleSave = async () => {
     try {
-      const res = await fetch(`http://localhost:3001/profile/${user?.id}`, {
+      const res = await fetch(`/profile/${user?.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profile)

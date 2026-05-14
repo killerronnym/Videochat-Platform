@@ -13,7 +13,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 // Register
 router.post('/register', async (req, res) => {
   const { email, password, name } = req.body;
-  const userIp = req.ip || req.headers['x-forwarded-for'] || '';
+  const userIp = (req.headers['x-forwarded-for'] as string) || req.ip || '';
 
   try {
     const isBannedIp = await prisma.bannedIP.findFirst({ where: { ip: String(userIp) } });
@@ -43,7 +43,7 @@ router.post('/register', async (req, res) => {
 // Login
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
-  const userIp = req.ip || req.headers['x-forwarded-for'] || '';
+  const userIp = (req.headers['x-forwarded-for'] as string) || req.ip || '';
 
   try {
     const isBannedIp = await prisma.bannedIP.findFirst({ where: { ip: String(userIp) } });
