@@ -157,6 +157,7 @@ const AdminDashboard: React.FC = () => {
             { id: 'rooms', icon: Video, label: 'Raum-Übersicht' },
             { id: 'reports', icon: AlertCircle, label: 'Meldungen' },
             { id: 'bans', icon: ShieldAlert, label: 'Ban-Liste' },
+            { id: 'updates', icon: TrendingUp, label: 'Releases & Updates' },
             { id: 'settings', icon: Settings, label: 'System-Einstellungen' },
           ].map((item) => (
             <button
@@ -495,6 +496,58 @@ const AdminDashboard: React.FC = () => {
                 )}
               </tbody>
             </table>
+          </div>
+        )}
+        {activeTab === 'updates' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            <div className="glass" style={{ padding: '2rem', borderRadius: '24px' }}>
+              <h3 style={{ margin: '0 0 1rem 0', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <TrendingUp color="var(--primary)" /> System-Releases
+              </h3>
+              <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>
+                Verwalte die Versionen deiner Plattform. Ein neuer Release baut automatisch ein Docker-Image für die Synology.
+              </p>
+              
+              <div style={{ background: 'rgba(99,102,241,0.05)', border: '1px solid var(--border)', borderRadius: '16px', padding: '1.5rem', marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>Aktuelle Version</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>v1.2.0-beta</div>
+                </div>
+                <button 
+                  onClick={() => alert('Release-Prozess gestartet... (Git Tag v1.2.1 wird erstellt)')}
+                  style={{ background: 'var(--primary)', color: 'white', border: 'none', borderRadius: '10px', padding: '0.75rem 1.5rem', fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Neuen Release erstellen
+                </button>
+              </div>
+
+              <h4 style={{ marginBottom: '1rem' }}>Historie</h4>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {[
+                  { tag: 'v1.1.5', date: '2026-05-10', desc: 'Performance-Fixes & UI Updates' },
+                  { tag: 'v1.1.0', date: '2026-05-05', desc: 'Initiales Release-System' },
+                ].map((rel, i) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--bg)', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div>
+                      <span style={{ fontWeight: 700, marginRight: '1rem' }}>{rel.tag}</span>
+                      <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{rel.desc}</span>
+                    </div>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{rel.date}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="glass" style={{ padding: '2rem', borderRadius: '24px', border: '1px solid rgba(16,185,129,0.3)' }}>
+              <h3 style={{ margin: '0 0 1rem 0', color: '#10b981' }}>Synology Docker Status</h3>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                Deine Synology NAS prüft automatisch alle 24h auf neue Releases (via Watchtower).
+              </p>
+              <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#10b981', fontWeight: 600 }}>
+                <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></div>
+                Verbunden & Synchronisiert
+              </div>
+            </div>
           </div>
         )}
       </main>
