@@ -105,7 +105,7 @@ const Lobby: React.FC = () => {
               <span style={{ fontWeight: 500 }}>{user.name || user.email}</span>
             </div>
             <button onClick={() => navigate('/profile')} style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Profil</button>
-            {(user.role === 'ADMIN' || user.role === 'MODERATOR') && (
+            {(user.role === 'ADMIN' || (user.role as string) === 'MOD') && (
               <button
                 onClick={() => navigate('/admin')}
                 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'rgba(168,85,247,0.15)', border: '1px solid var(--primary)', color: 'var(--primary)', borderRadius: '8px', padding: '0.4rem 0.9rem', cursor: 'pointer', fontWeight: 600, fontSize: '0.85rem' }}

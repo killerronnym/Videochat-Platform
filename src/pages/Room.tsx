@@ -253,17 +253,9 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
   const [activeTab, setActiveTab] = useState<'chat' | 'participants'>('chat');
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
 
-  // Handle incoming data messages (for Spotlight)
+  // Control messages handled by metadata sync now
   useEffect(() => {
-    const handleData = (m: any) => {
-      try {
-        const payload = JSON.parse(m.message);
-        if (payload.type === 'SPOTLIGHT') {
-          setSpotlightId(payload.identity);
-        }
-      } catch (e) {}
-    };
-    // The useChat hook provides messages, we scan them for control messages
+    // Spotlight and other states are now synced via participant metadata
   }, []);
 
   const [deletedMessageIds, setDeletedMessageIds] = useState<Set<string>>(new Set());
@@ -429,7 +421,7 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
                     </div>
                     <div style={{ display: 'flex', gap: '0.4rem' }}>
                       {/* Co-Host Button (Host Only) */}
-                      {user?.id === roomHostId && p.identity !== user.name && (
+                      {currentUser?.id === roomHostId && p.identity !== currentUser.name && (
                         <button 
                           onClick={() => {
                             const meta = JSON.parse(p.metadata || '{}');
@@ -446,7 +438,7 @@ const CustomLayout: React.FC<{ currentUser: any; roomId: string; roomHostId: str
                       
                       {/* Spotlight Button (Host & Co-Host Only) */}
                       {(() => {
-                        let canMod = user?.id === roomHostId;
+                        let canMod = currentUser?.id === roomHostId;
                         try {
                           const localMeta = JSON.parse(localParticipant.metadata || '{}');
                           if (localMeta.role === 'co-host') canMod = true;

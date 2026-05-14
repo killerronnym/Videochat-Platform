@@ -19,7 +19,7 @@ const AdminGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     );
   }
 
-  if (!user || (user.role !== 'ADMIN' && user.role !== 'MODERATOR')) {
+  if (!user || (user.role !== 'ADMIN' && (user.role as string) !== 'MOD')) {
     return <Navigate to="/" replace />;
   }
 
